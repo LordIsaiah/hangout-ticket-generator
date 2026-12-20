@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hangout Ticket Generator 2026</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.4/qrcode.min.js"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 20px 14px;
+  min-height: 100vh;
+  background: #08090d;
+  color: #f7f3e9;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 440px;
+  margin: auto;
+}
+
+header {
+  text-align: center;
+  padding: 15px 0 22px;
+}
+
+.crown {
+  color: #e9bd52;
+  font-size: 35px;
+}
+
+.eyebrow {
+  color: #c5a45c;
+  font-size: 10px;
+  letter-spacing: 4px;
+}
+
+h1 {
+  color: #f2cb67;
+  font-family: Georgia, serif;
+  font-size: 27px;
+  letter-spacing: 1px;
+  margin: 9px 0 4px;
+}
+
+.year {
+  color: #e9bd52;
+  letter-spacing: 7px;
+  font-size: 22px;
+}
+
+.panel {
+  background: #111319;
+  border: 1px solid #65502a;
+  border-radius: 16px;
+  padding: 18px;
+}
+
+label {
+  display: block;
+  color: #e9bd52;
+  font-size: 12px;
+  margin: 14px 0 7px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  background: #090a0e;
+  border: 1px solid #65502a;
+  border-radius: 8px;
+  color: white;
+  font-size: 15px;
+  outline: none;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 17px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(120deg,#b78b35,#f2d276);
+  color: #17130b;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .5;
+}
+
+#status {
+  text-align: center;
+  color: #d9c99e;
+  font-size: 13px;
+  margin-top: 14px;
+}
+
+#ticketArea {
+  display: none;
+  margin-top: 20px;
+}
+
+#ticketCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+.download {
+  background: #17191f;
+  border: 1px solid #d6ad4e;
+  color: #f2cb67;
+}
+
+footer {
+  text-align: center;
+  color: #b99a53;
+  font-size: 10px;
+  letter-spacing: 1px;
+  margin: 24px 0;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <div class="crown">♛</div>
+  <div class="eyebrow">PRIVATE EVENT</div>
+  <h1>HANGOUT PARTY</h1>
+  <div class="year">2026</div>
+</header>
+
+<div class="panel">
+
+  <label>YOUR PRIVATE PIN</label>
+  <input id="pin" type="password" placeholder="Enter generator PIN">
+
+  <label>GUEST FULL NAME</label>
+  <input id="guestName" type="text" placeholder="Enter guest name">
+
+  <button id="generateBtn" onclick="generateTicket()">
+    GENERATE TICKET
+  </button>
+
+  <div id="status">Enter guest details to begin.</div>
+
+  <div id="ticketArea">
+    <canvas id="ticketCanvas" width="900" height="1400"></canvas>
+    <button class="download" onclick="downloadTicket()">
+      DOWNLOAD TICKET IMAGE
+    </button>
+  </div>
+
+</div>
+
+<footer>
+  GOOD VIBES • GREAT COMPANY • UNFORGETTABLE MOMENTS
+</footer>
+
+</div>
+
+<script>
+const API = "https://script.google.com/macros/s/AKfycbzRfneF62CDgY12U-NwgPa6BIx7YqK_0RwbVV9HBjGjjKsI2jcEADBGep4fuGlKgy-Y/exec";
+
+const statusBox = document.getElementById("status");
+const generateBtn = document.getElementById("generateBtn");
+const ticketArea = document.getElementById("ticketArea");
+const canvas = document.getElementById("ticketCanvas");
+const ctx = canvas.getContext("2d");
+
+function apiLookup(name, pin) {
+  return new Promise((resolve, reject) => {
+    const callback = "hangoutCallback" + Date.now();
+    const script = document.createElement("script");
+
+    const timeout = setTimeout(() => {
+      delete window[callback];
+      script.remove();
+      reject(new Error("Connection timed out. Try again."));
+    }, 15000);
+
+    window[callback] = data => {
+      clearTimeout(timeout);
+      delete window[callback];
+      script.remove();
+      resolve(data);
+    };
+
+    script.onerror = () => {
+      clearTimeout(timeout);
+      delete window[callback];
+      script.remove();
+      reject(new Error("Connection failed. Try again."));
+    };
+
+    script.src = API +
+      "?action=lookup" +
+      "&name=" + encodeURIComponent(name) +
+      "&pin=" + encodeURIComponent(pin) +
+      "&callback=" + callback;
+
+    document.body.appendChild(script);
+  });
+}
+
+async function generateTicket() {
+  const name = document.getElementById("guestName").value.trim();
+  const pin = document.getElementById("pin").value;
+
+  if (!name || !pin) {
+    statusBox.textContent = "Enter the guest name and your PIN.";
+    return;
+  }
+
+  generateBtn.disabled = true;
+  ticketArea.style.display = "none";
+  statusBox.textContent = "Searching for guest...";
+
+  try {
+    const data = await apiLookup(name, pin);
+
+    if (!data.success) {
+      statusBox.textContent = data.message;
+      return;
+    }
+
+    statusBox.textContent = "Creating personalised ticket...";
+
+    const qrCanvas = document.createElement("canvas");
+
+    await QRCode.toCanvas(qrCanvas, data.code, {
+      width: 340,
+      margin: 2,
+      errorCorrectionLevel: "H",
+      color: {
+        dark: "#08090d",
+        light: "#ffffff"
+      }
+    });
+
+    drawTicket(data.guest, data.code, qrCanvas);
+
+    ticketArea.style.display = "block";
+    statusBox.textContent = "Ticket generated successfully!";
+
+  } catch (error) {
+    statusBox.textContent = error.message;
+  } finally {
+    generateBtn.disabled = false;
+  }
+}
+
+function drawTicket(name, code, qr) {
+  const w = canvas.width;
+  const h = canvas.height;
+
+  ctx.fillStyle = "#08090d";
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.strokeStyle = "#d6ad4e";
+  ctx.lineWidth = 5;
+  ctx.strokeRect(25, 25, w - 50, h - 50);
+
+  ctx.strokeStyle = "#65502a";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(42, 42, w - 84, h - 84);
+
+  ctx.textAlign = "center";
+
+  ctx.fillStyle = "#e9bd52";
+  ctx.font = "65px Georgia";
+  ctx.fillText("♛", 450, 155);
+
+  ctx.font = "bold 25px Arial";
+  ctx.fillText("PRIVATE EVENT", 450, 215);
+
+  ctx.fillStyle = "#f2cb67";
+  ctx.font = "bold 65px Georgia";
+  ctx.fillText("HANGOUT PARTY", 450, 315);
+
+  ctx.font = "bold 55px Georgia";
+  ctx.fillText("2026", 450, 390);
+
+  ctx.strokeStyle = "#d6ad4e";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(180, 440);
+  ctx.lineTo(720, 440);
+  ctx.stroke();
+
+  ctx.fillStyle = "#c5a45c";
+  ctx.font = "24px Arial";
+  ctx.fillText("OFFICIAL GUEST TICKET", 450, 510);
+
+  ctx.fillStyle = "#f7f3e9";
+  ctx.font = "bold 48px Arial";
+
+  let displayName = name;
+  while (ctx.measureText(displayName).width > 760) {
+    displayName = displayName.slice(0, -1);
+  }
+  ctx.fillText(displayName, 450, 605);
+
+  ctx.fillStyle = "#c5a45c";
+  ctx.font = "22px Arial";
+  ctx.fillText("YOUR PERSONAL ENTRY CODE", 450, 685);
+
+  ctx.fillStyle = "#f2cb67";
+  ctx.font = "25px monospace";
+  ctx.fillText(code, 450, 735);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(260, 790, 380, 380);
+  ctx.drawImage(qr, 280, 810, 340, 340);
+
+  ctx.fillStyle = "#e9bd52";
+  ctx.font = "bold 25px Arial";
+  ctx.fillText("PRESENT THIS QR AT THE ENTRANCE", 450, 1230);
+
+  ctx.fillStyle = "#bcb8af";
+  ctx.font = "20px Arial";
+  ctx.fillText("ONE TICKET • ONE ENTRY", 450, 1285);
+
+  ctx.fillStyle = "#d6ad4e";
+  ctx.font = "18px Arial";
+  ctx.fillText("GOOD VIBES • GREAT COMPANY", 450, 1335);
+}
+
+function downloadTicket() {
+  const link = document.createElement("a");
+  link.download = "Hangout-Party-Ticket.png";
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+</script>
+
+</body>
+</html>
