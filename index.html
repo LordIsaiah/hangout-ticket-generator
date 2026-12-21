@@ -238,22 +238,26 @@ async function generateTicket() {
 
     statusBox.textContent = "Creating personalised ticket...";
 
-    const qrCanvas = document.createElement("canvas");
+    const qrImage = new Image();
 
-    await QRCode.toCanvas(qrCanvas, data.code, {
-      width: 340,
-      margin: 2,
-      errorCorrectionLevel: "H",
-      color: {
-        dark: "#08090d",
-        light: "#ffffff"
-      }
-    });
+qrImage.crossOrigin = "anonymous";
 
-    drawTicket(data.guest, data.code, qrCanvas);
+await new Promise((resolve, reject) => {
+  qrImage.onload = resolve;
+  qrImage.onerror = () => reject(
+    new Error("QR image could not be generated.")
+  );
 
-    ticketArea.style.display = "block";
-    statusBox.textContent = "Ticket generated successfully!";
+  qrImage.src =
+    "https://quickchart.io/qr?text=" +
+    encodeURIComponent(data.code) +
+    "&size=340&margin=2";
+});
+
+drawTicket(data.guest, data.code, qrImage);
+
+ticketArea.style.display = "block";
+statusBox.textContent = "Ticket generated successfully!";
 
   } catch (error) {
     statusBox.textContent = error.message;
