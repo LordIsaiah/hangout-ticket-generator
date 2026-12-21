@@ -4,12 +4,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hangout Ticket Generator 2026</title>
-
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+<title>Hangout Party 2026 - Ticket Generator</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -21,75 +21,72 @@ body {
 }
 
 .container {
+  width: 100%;
   max-width: 440px;
   margin: auto;
 }
 
 header {
   text-align: center;
-  padding: 15px 0 22px;
+  padding: 15px 0 25px;
 }
 
 .crown {
-  color: #e9bd52;
-  font-size: 35px;
+  font-size: 55px;
 }
 
 .eyebrow {
   color: #c5a45c;
-  font-size: 10px;
-  letter-spacing: 4px;
+  letter-spacing: 5px;
+  font-size: 12px;
 }
 
 h1 {
   color: #f2cb67;
   font-family: Georgia, serif;
-  font-size: 27px;
-  letter-spacing: 1px;
-  margin: 9px 0 4px;
+  font-size: 32px;
+  margin: 12px 0 3px;
 }
 
 .year {
   color: #e9bd52;
-  letter-spacing: 7px;
-  font-size: 22px;
+  font-size: 28px;
+  letter-spacing: 9px;
 }
 
 .panel {
   background: #111319;
   border: 1px solid #65502a;
-  border-radius: 16px;
-  padding: 18px;
+  border-radius: 18px;
+  padding: 22px;
 }
 
 label {
   display: block;
   color: #e9bd52;
-  font-size: 12px;
-  margin: 14px 0 7px;
+  margin: 15px 0 9px;
 }
 
 input {
   width: 100%;
-  padding: 14px;
+  padding: 16px;
   background: #090a0e;
   border: 1px solid #65502a;
-  border-radius: 8px;
+  border-radius: 10px;
   color: white;
-  font-size: 15px;
-  outline: none;
+  font-size: 17px;
 }
 
 button {
   width: 100%;
-  padding: 14px;
-  margin-top: 17px;
+  padding: 17px;
+  margin-top: 20px;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   background: linear-gradient(120deg,#b78b35,#f2d276);
   color: #17130b;
+  font-size: 16px;
   font-weight: bold;
-  font-size: 14px;
   cursor: pointer;
 }
 
@@ -99,35 +96,105 @@ button:disabled {
 
 #status {
   text-align: center;
-  color: #d9c99e;
-  font-size: 13px;
-  margin-top: 14px;
+  margin-top: 17px;
+  color: #e9bd52;
+  min-height: 22px;
+  overflow-wrap: anywhere;
 }
 
-#ticketArea {
+#ticket {
   display: none;
-  margin-top: 20px;
+  margin-top: 25px;
+  padding: 20px;
+  background: #111319;
+  border: 1px solid #c39b47;
+  border-radius: 16px;
+  text-align: center;
 }
 
-#ticketCanvas {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 12px;
+.ticket-heading {
+  color: #e9bd52;
+  font-family: Georgia, serif;
+  font-size: 24px;
+  font-weight: bold;
 }
 
-.download {
-  background: #17191f;
-  border: 1px solid #d6ad4e;
-  color: #f2cb67;
+.ticket-sub {
+  color: #c5a45c;
+  font-size: 11px;
+  letter-spacing: 3px;
+  margin: 8px 0 18px;
+}
+
+#guestName {
+  font-size: 22px;
+  font-weight: bold;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+#qrImage {
+  width: 230px;
+  max-width: 100%;
+  height: 230px;
+  object-fit: contain;
+  background: white;
+  padding: 8px;
+  border-radius: 8px;
+}
+
+#ticketCode {
+  font-size: 12px;
+  color: #e9bd52;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+.ticket-date {
+  color: #c5a45c;
+  font-size: 12px;
+  margin-top: 15px;
+}
+
+.secondary {
+  background: transparent;
+  border: 1px solid #c39b47;
+  color: #e9bd52;
 }
 
 footer {
   text-align: center;
-  color: #b99a53;
+  color: #c5a45c;
   font-size: 10px;
-  letter-spacing: 1px;
-  margin: 24px 0;
+  letter-spacing: 2px;
+  margin: 25px 0;
+  line-height: 1.7;
+}
+
+@media print {
+  body {
+    background: white;
+    color: black;
+  }
+
+  header, .panel, footer, #status,
+  .secondary, #printButton {
+    display: none !important;
+  }
+
+  #ticket {
+    display: block !important;
+    background: white;
+    color: black;
+    border: 2px solid #b78b35;
+    margin: 20px auto;
+    max-width: 400px;
+  }
+
+  .ticket-heading, #ticketCode,
+  .ticket-date {
+    color: #8a641c;
+  }
 }
 </style>
 </head>
@@ -143,212 +210,180 @@ footer {
 </header>
 
 <div class="panel">
+  <form id="generatorForm">
+    <label for="pin">YOUR PRIVATE PIN</label>
+    <input id="pin" type="password"
+      placeholder="Enter your PIN" required>
 
-  <label>YOUR PRIVATE PIN</label>
-  <input id="pin" type="password" placeholder="Enter generator PIN">
+    <label for="name">GUEST FULL NAME</label>
+    <input id="name" type="text"
+      placeholder="Enter guest's full name" required>
 
-  <label>GUEST FULL NAME</label>
-  <input id="guestName" type="text" placeholder="Enter guest name">
-
-  <button id="generateBtn" onclick="generateTicket()">
-    GENERATE TICKET
-  </button>
-
-  <div id="status">Enter guest details to begin.</div>
-
-  <div id="ticketArea">
-    <canvas id="ticketCanvas" width="900" height="1400"></canvas>
-    <button class="download" onclick="downloadTicket()">
-      DOWNLOAD TICKET IMAGE
+    <button id="generateButton" type="submit">
+      GENERATE TICKET
     </button>
+  </form>
+
+  <div id="status"></div>
+</div>
+
+<div id="ticket">
+  <div class="ticket-heading">HANGOUT PARTY</div>
+  <div class="ticket-sub">OFFICIAL GUEST TICKET • 2026</div>
+
+  <div id="guestName"></div>
+
+  <img id="qrImage" alt="Guest ticket QR code">
+
+  <div id="ticketCode"></div>
+
+  <div class="ticket-date">
+    30 DECEMBER 2026<br>
+    PRESENT THIS QR CODE AT THE ENTRANCE
   </div>
 
+  <button class="secondary" id="openQRButton" type="button">
+    OPEN QR IMAGE
+  </button>
+
+  <button id="printButton" type="button">
+    SAVE TICKET AS PDF
+  </button>
 </div>
 
 <footer>
-  GOOD VIBES • GREAT COMPANY • UNFORGETTABLE MOMENTS
+  GOOD VIBES • GREAT COMPANY<br>
+  UNFORGETTABLE MOMENTS
 </footer>
 
 </div>
 
 <script>
-const API = "https://script.google.com/macros/s/AKfycbzRfneF62CDgY12U-NwgPa6BIx7YqK_0RwbVV9HBjGjjKsI2jcEADBGep4fuGlKgy-Y/exec";
+const API =
+"https://script.google.com/macros/s/AKfycbzRfneF62CDgY12U-NwgPa6BIx7YqK_0RwbVV9HBjGjjKsI2jcEADBGep4fuGlKgy-Y/exec";
 
+const form = document.getElementById("generatorForm");
 const statusBox = document.getElementById("status");
-const generateBtn = document.getElementById("generateBtn");
-const ticketArea = document.getElementById("ticketArea");
-const canvas = document.getElementById("ticketCanvas");
-const ctx = canvas.getContext("2d");
+const generateButton = document.getElementById("generateButton");
+const ticket = document.getElementById("ticket");
+const qrImage = document.getElementById("qrImage");
 
-function apiLookup(name, pin) {
-  return new Promise((resolve, reject) => {
-    const callback = "hangoutCallback" + Date.now();
-    const script = document.createElement("script");
+let requestTimer = null;
 
-    const timeout = setTimeout(() => {
-      delete window[callback];
-      script.remove();
-      reject(new Error("Connection timed out. Try again."));
-    }, 15000);
+form.addEventListener("submit", function(event) {
+  event.preventDefault();
 
-    window[callback] = data => {
-      clearTimeout(timeout);
-      delete window[callback];
-      script.remove();
-      resolve(data);
-    };
+  const pin = document.getElementById("pin").value.trim();
+  const name = document.getElementById("name").value.trim();
 
-    script.onerror = () => {
-      clearTimeout(timeout);
-      delete window[callback];
-      script.remove();
-      reject(new Error("Connection failed. Try again."));
-    };
-
-    script.src = API +
-      "?action=lookup" +
-      "&name=" + encodeURIComponent(name) +
-      "&pin=" + encodeURIComponent(pin) +
-      "&callback=" + callback;
-
-    document.body.appendChild(script);
-  });
-}
-
-async function generateTicket() {
-  const name = document.getElementById("guestName").value.trim();
-  const pin = document.getElementById("pin").value;
-
-  if (!name || !pin) {
-    statusBox.textContent = "Enter the guest name and your PIN.";
+  if (!pin || !name) {
+    statusBox.textContent = "ENTER PIN AND GUEST NAME";
     return;
   }
 
-  generateBtn.disabled = true;
-  ticketArea.style.display = "none";
-  statusBox.textContent = "Searching for guest...";
+  ticket.style.display = "none";
+  statusBox.textContent = "CHECKING GUEST...";
+  generateButton.disabled = true;
 
-  try {
-    const data = await apiLookup(name, pin);
+  const callbackName =
+    "hangoutCallback_" + Date.now();
 
-    if (!data.success) {
-      statusBox.textContent = data.message;
+  const script = document.createElement("script");
+
+  let finished = false;
+
+  function finish() {
+    finished = true;
+    clearTimeout(requestTimer);
+    generateButton.disabled = false;
+    script.remove();
+    delete window[callbackName];
+  }
+
+  window[callbackName] = function(data) {
+    if (finished) return;
+    finish();
+
+    if (!data || !data.success) {
+      statusBox.textContent =
+        data && data.message
+          ? data.message
+          : "TICKET GENERATION FAILED";
       return;
     }
 
-    statusBox.textContent = "Creating personalised ticket...";
+    const code =
+      data.code ||
+      data.ticketCode ||
+      data.ticket ||
+      data.qrCode;
 
-    const qrImage = new Image();
+    if (!code) {
+      statusBox.textContent =
+        "GUEST FOUND, BUT NO TICKET CODE WAS RETURNED.";
+      return;
+    }
 
-qrImage.crossOrigin = "anonymous";
+    createTicket(data.guest || name, code);
+  };
 
-await new Promise((resolve, reject) => {
-  qrImage.onload = resolve;
-  qrImage.onerror = () => reject(
-    new Error("QR image could not be generated.")
-  );
+  const url = new URL(API);
 
-  qrImage.src =
-    "https://quickchart.io/qr?text=" +
-    encodeURIComponent(data.code) +
-    "&size=340&margin=2";
+  url.searchParams.set("action", "lookup");
+  url.searchParams.set("name", name);
+  url.searchParams.set("pin", pin);
+  url.searchParams.set("callback", callbackName);
+
+  script.src = url.toString();
+
+  script.onerror = function() {
+    if (finished) return;
+    finish();
+    statusBox.textContent = "CONNECTION ERROR. TRY AGAIN.";
+  };
+
+  requestTimer = setTimeout(function() {
+    if (finished) return;
+    finish();
+    statusBox.textContent = "REQUEST TIMED OUT. TRY AGAIN.";
+  }, 15000);
+
+  document.body.appendChild(script);
 });
 
-drawTicket(data.guest, data.code, qrImage);
+function createTicket(name, code) {
+  document.getElementById("guestName").textContent = name;
+  document.getElementById("ticketCode").textContent = code;
 
-ticketArea.style.display = "block";
-statusBox.textContent = "Ticket generated successfully!";
+  const qrURL =
+    "https://quickchart.io/qr?text=" +
+    encodeURIComponent(code) +
+    "&size=350&margin=2";
 
-  } catch (error) {
-    statusBox.textContent = error.message;
-  } finally {
-    generateBtn.disabled = false;
+  qrImage.onload = function() {
+    ticket.style.display = "block";
+    statusBox.textContent = "TICKET GENERATED SUCCESSFULLY!";
+    ticket.scrollIntoView({ behavior: "smooth" });
+  };
+
+  qrImage.onerror = function() {
+    statusBox.textContent = "COULD NOT LOAD QR IMAGE. TRY AGAIN.";
+  };
+
+  qrImage.src = qrURL;
+}
+
+document.getElementById("openQRButton")
+.addEventListener("click", function() {
+  if (qrImage.src) {
+    window.open(qrImage.src, "_blank");
   }
-}
+});
 
-function drawTicket(name, code, qr) {
-  const w = canvas.width;
-  const h = canvas.height;
-
-  ctx.fillStyle = "#08090d";
-  ctx.fillRect(0, 0, w, h);
-
-  ctx.strokeStyle = "#d6ad4e";
-  ctx.lineWidth = 5;
-  ctx.strokeRect(25, 25, w - 50, h - 50);
-
-  ctx.strokeStyle = "#65502a";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(42, 42, w - 84, h - 84);
-
-  ctx.textAlign = "center";
-
-  ctx.fillStyle = "#e9bd52";
-  ctx.font = "65px Georgia";
-  ctx.fillText("♛", 450, 155);
-
-  ctx.font = "bold 25px Arial";
-  ctx.fillText("PRIVATE EVENT", 450, 215);
-
-  ctx.fillStyle = "#f2cb67";
-  ctx.font = "bold 65px Georgia";
-  ctx.fillText("HANGOUT PARTY", 450, 315);
-
-  ctx.font = "bold 55px Georgia";
-  ctx.fillText("2026", 450, 390);
-
-  ctx.strokeStyle = "#d6ad4e";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(180, 440);
-  ctx.lineTo(720, 440);
-  ctx.stroke();
-
-  ctx.fillStyle = "#c5a45c";
-  ctx.font = "24px Arial";
-  ctx.fillText("OFFICIAL GUEST TICKET", 450, 510);
-
-  ctx.fillStyle = "#f7f3e9";
-  ctx.font = "bold 48px Arial";
-
-  let displayName = name;
-  while (ctx.measureText(displayName).width > 760) {
-    displayName = displayName.slice(0, -1);
-  }
-  ctx.fillText(displayName, 450, 605);
-
-  ctx.fillStyle = "#c5a45c";
-  ctx.font = "22px Arial";
-  ctx.fillText("YOUR PERSONAL ENTRY CODE", 450, 685);
-
-  ctx.fillStyle = "#f2cb67";
-  ctx.font = "25px monospace";
-  ctx.fillText(code, 450, 735);
-
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(260, 790, 380, 380);
-  ctx.drawImage(qr, 280, 810, 340, 340);
-
-  ctx.fillStyle = "#e9bd52";
-  ctx.font = "bold 25px Arial";
-  ctx.fillText("PRESENT THIS QR AT THE ENTRANCE", 450, 1230);
-
-  ctx.fillStyle = "#bcb8af";
-  ctx.font = "20px Arial";
-  ctx.fillText("ONE TICKET • ONE ENTRY", 450, 1285);
-
-  ctx.fillStyle = "#d6ad4e";
-  ctx.font = "18px Arial";
-  ctx.fillText("GOOD VIBES • GREAT COMPANY", 450, 1335);
-}
-
-function downloadTicket() {
-  const link = document.createElement("a");
-  link.download = "Hangout-Party-Ticket.png";
-  link.href = canvas.toDataURL("image/png");
-  link.click();
-}
+document.getElementById("printButton")
+.addEventListener("click", function() {
+  window.print();
+});
 </script>
-
 </body>
 </html>
